@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Theodoro Mimura</title>
+<meta name="description" content="Portfolio of Theodoro Mimura, AI engineer in Brazil. Side projects, toolbox and contact, seen through water.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="glass" content="drawable" layoutsubtree>
+<main id="page" drawable>
+  <header class="bar">
+    <div class="mark"><i aria-hidden="true"></i>Theodoro Mimura</div>
+    <div class="mono mid">AI engineer · Brazil</div>
+    <nav class="right" aria-label="Sections">
+      <a class="mono chip" href="#work">Work</a>
+      <a class="mono chip" href="#toolbox">Toolbox</a>
+      <a class="mono chip" href="#contact">Contact</a>
+      <time class="mono" id="clock">00:00:00</time>
+    </nav>
+  </header>
+
+  <div class="sheet">
+    <div class="flow">
+      <section class="stack intro">
+        <h1>I build <span id="home">software</span> that <em>does the chores.</em></h1>
+        <p class="lede">I'm Theodoro, an AI engineer at CI&amp;T. On the side I make things that take over the repetitive part: <strong>reviewing pull requests, counting stock, feeding a pet on an automated farm</strong>. <span class="wetonly">You are reading this through water, and the page underneath still works: select it, tab through it, write on it.</span></p>
+        <div class="write">
+          <label class="mono" for="note">Write under the glass</label>
+          <input id="note" type="text" autocomplete="off" spellcheck="false" placeholder="Type here and watch the letters get wet">
+          <button class="btn primary" id="splash" type="button">Splash</button>
+          <button class="btn" id="wipe" type="button">Wipe dry</button>
+        </div>
+      </section>
+
+      <section id="work" aria-labelledby="work-h">
+        <h2 id="work-h">Work</h2>
+        <article class="job">
+          <h3>Pilar</h3><span class="mono chip">MVP</span>
+          <img src="assets/pilar.jpg" width="1040" height="585" alt="The Pilar landing page, with a Roman arch and a waitlist form">
+          <p>Helps sellers list a one-of-a-kind item on three marketplaces without selling it twice. Catalogue, manual sales and stock value work today. Automatic sync with Mercado Livre and Amazon is in development.</p>
+          <p class="mono">Next.js · TypeScript · Supabase · PostgreSQL</p>
+          <p class="links"><a href="https://github.com/theomeme/pilar-app" target="_blank" rel="noopener">App code</a><a href="https://a3-kickoff-landpage.pages.dev/" target="_blank" rel="noopener">Waitlist page</a></p>
+        </article>
+        <article class="job">
+          <h3>Gearberry</h3><span class="mono chip">In development</span>
+          <img src="assets/gearberry.jpg" width="1040" height="585" alt="A round orange and white pet eating from a bowl fed by glass tubes, with a barn and a windmill behind">
+          <p>A farming game where you connect machines to feed your pets, then walk the farm in first person and follow an apple from the orchard to the bowl.</p>
+          <p class="mono">Godot 4 · C#</p>
+          <p class="links"><a href="https://github.com/theomeme/gearberry" target="_blank" rel="noopener">Game code</a></p>
+        </article>
+        <article class="job">
+          <h3>PR Guard</h3><span class="mono chip">In use</span>
+          <p>Reviews every pull request with Claude against the repository's own architecture rules. One blocker fails the check and the merge stops. It already guards Pilar and Gearberry.</p>
+          <p class="mono">GitHub Actions · Claude · JSON schema</p>
+          <p class="links"><a href="https://github.com/theomeme/pr-guard" target="_blank" rel="noopener">Workflow code</a></p>
+        </article>
+        <article class="job">
+          <h3>Running shoe picker</h3><span class="mono chip">Planned</span>
+          <p>Suggests shoes from your training log and current phase: cushioned for marathon mileage, quick for speed work.</p>
+          <p class="mono">Next.js · Strava API</p>
+        </article>
+        <article class="job">
+          <h3>Home server</h3><span class="mono chip">Running</span>
+          <p>A Proxmox machine at home where I host and maintain my own services.</p>
+          <p class="mono">Proxmox · self-hosting</p>
+        </article>
+      </section>
+
+      <section id="toolbox" class="acuity" aria-labelledby="tool-h">
+        <h2 id="tool-h">Toolbox</h2>
+        <p class="hint">Set like an eye chart. <span class="wetonly">Drag the big drop along the lines.</span></p>
+        <p style="--s:44px"><span>44</span>Node.js and TypeScript</p>
+        <p style="--s:36px"><span>36</span>Next.js, React, Tailwind CSS</p>
+        <p style="--s:30px"><span>30</span>PostgreSQL, Supabase, Prisma</p>
+        <p style="--s:25px"><span>25</span>AI agents, Claude, GitHub Actions</p>
+        <p style="--s:21px"><span>21</span>C# and Godot, for the game</p>
+        <p style="--s:18px"><span>18</span>Proxmox at home, Cloudflare Pages for hosting</p>
+      </section>
+
+      <section id="contact" aria-labelledby="con-h">
+        <h2 id="con-h">Contact</h2>
+        <dl class="live">
+          <dt>Email</dt><dd><a href="mailto:theomeme21@gmail.com">theomeme21@gmail.com</a></dd>
+          <dt>GitHub</dt><dd><a href="https://github.com/theomeme" target="_blank" rel="noopener">github.com/theomeme</a></dd>
+          <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/theodoro-mimura/" target="_blank" rel="noopener">linkedin.com/in/theodoro-mimura</a></dd>
+        </dl>
+      </section>
+    </div>
+
+    <aside class="side" id="side" aria-label="Optical test card and water controls">
+      <figure class="plate">
+        <div class="star" role="img" aria-label="Siemens star resolution target"></div>
+        <div class="targets">
+          <div class="patches" id="patches" role="group" aria-label="Colour patches, click one to dye the page and copy its hex"></div>
+          <div class="wedge" id="wedge" role="group" aria-label="Grey wedge, click a step to dye the page and copy its hex"></div>
+          <div class="pairs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <figcaption class="mono"><span id="picked" role="status">Click a colour to dye the page</span><button type="button" class="hex" id="undye" hidden>Reset</button></figcaption>
+      </figure>
+
+      <fieldset class="bench" id="bench">
+        <legend class="mono">Optical bench</legend>
+        <p class="nowater" id="nowater" hidden>The water needs Chrome or Edge 157 or newer on a computer, so this copy of the page is dry. Everything else works. <button type="button" class="hex" id="rewet" hidden>Turn the water back on</button></p>
+        <div class="ctl">
+          <label for="ior">Refractive index</label><output id="ior-out" for="ior">n = 1.33</output>
+          <input id="ior" type="range" min="100" max="242" step="1" value="133">
+          <div class="presets" role="group" aria-label="Materials">
+            <button type="button" data-n="100">air 1.00</button><button type="button" data-n="133">water 1.33</button>
+            <button type="button" data-n="152">glass 1.52</button><button type="button" data-n="242">diamond 2.42</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="disp">Dispersion</label><output id="disp-out" for="disp">35%</output>
+          <input id="disp" type="range" min="0" max="100" step="1" value="35">
+        </div>
+        <div class="ctl">
+          <label for="rain">Rain</label><output id="rain-out" for="rain">drizzle</output>
+          <input id="rain" type="range" min="0" max="100" step="1" value="10">
+        </div>
+        <div class="row">
+          <label class="switch"><input type="checkbox" id="loupe" checked>Big drop</label>
+          <label class="switch"><input type="checkbox" id="dark">Dark paper</label>
+        </div>
+        <div class="ink">
+          <fieldset class="swatches" aria-label="Accent ink">
+            <input type="radio" name="accent" id="ac1" value="#1c3cff" style="--c:#1c3cff" aria-label="Cobalt" checked>
+            <input type="radio" name="accent" id="ac2" value="#f0431d" style="--c:#f0431d" aria-label="Vermilion">
+            <input type="radio" name="accent" id="ac3" value="#00996b" style="--c:#00996b" aria-label="Viridian">
+            <input type="radio" name="accent" id="ac4" value="#8b3dff" style="--c:#8b3dff" aria-label="Violet">
+          </fieldset>
+          <button type="button" class="hex" id="accent-hex" aria-label="Copy accent hex">#1C3CFF</button>
+        </div>
+      </fieldset>
+    </aside>
+  </div>
+
+  <footer class="foot mono">
+    <span class="wetonly">Move the pointer to wet the page · click for ripples · drag the big drop</span>
+    <span>Water: <a href="https://claude.ai/artifact/7cCNqKnoFSoib9SuNLB3vk" target="_blank" rel="noopener">Rainpane</a></span>
+  </footer>
+</main>
+</canvas>
+<script src="app.js"></script>
+</body>
+</html>
