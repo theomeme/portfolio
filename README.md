@@ -8,6 +8,7 @@ Meu portfólio, visto através de água. O texto, os botões e os links são HTM
 - Os controles mudam a refração, a dispersão e a chuva.
 - A gota grande pode ser arrastada e serve de lupa.
 - **Dark paper** troca para o tema escuro.
+- A seção **Activity** mostra o calendário de contribuições do GitHub. Os dados vêm ao vivo de uma API pública ([github-contributions-api](https://github-contributions-api.jogruber.de)); se ela falhar, a página usa a cópia salva no `app.js`.
 
 ## Executar localmente
 
