@@ -1,0 +1,24 @@
+---
+interface Props {
+  from: string;
+  to: string;
+  tone?: "green" | "orange";
+}
+const { from, to, tone = "green" } = Astro.props;
+---
+<span class:list={["legend", tone]} aria-hidden="true">{from}<i></i><i></i><i></i><i></i><i></i>{to}</span>
+
+<style>
+  .legend { display: inline-flex; align-items: center; gap: 3px; }
+  i { width: 10px; height: 10px; border-radius: 2px; background: light-dark(#ebedf0, #1d1f23); }
+  i:first-child { margin-left: 5px; }
+  i:last-child { margin-right: 5px; }
+  .green i:nth-child(2) { background: light-dark(#b7e4d3, #0e3b31); }
+  .green i:nth-child(3) { background: light-dark(#6cc3a4, #16614f); }
+  .green i:nth-child(4) { background: light-dark(#1f8a6c, #2a9a7c); }
+  .green i:nth-child(5) { background: light-dark(#00463c, #7ed3bd); }
+  .orange i:nth-child(2) { background: light-dark(#fde0cf, #4a1d07); }
+  .orange i:nth-child(3) { background: light-dark(#fbab7e, #8a3307); }
+  .orange i:nth-child(4) { background: light-dark(#f8722f, #d3490b); }
+  .orange i:nth-child(5) { background: light-dark(#c63b00, #ff8a4c); }
+</style>

@@ -1,0 +1,45 @@
+---
+import { tools } from "../data/projects";
+const contacts = [
+  { label: "Email", text: "theomeme21@gmail.com", href: "mailto:theomeme21@gmail.com" },
+  { label: "GitHub", text: "github.com/theomeme", href: "https://github.com/theomeme" },
+  { label: "LinkedIn", text: "linkedin.com/in/theodoro-mimura", href: "https://www.linkedin.com/in/theodoro-mimura/" },
+  { label: "Goodreads", text: "goodreads.com/theomimura", href: "https://www.goodreads.com/theomimura" },
+  { label: "Strava", text: "strava.com/athletes/115429459", href: "https://www.strava.com/athletes/115429459" },
+];
+---
+<section id="tools">
+  <div class="wrap">
+    <h2>Tools I use</h2>
+    <ul class="tools">{tools.map((t) => <li>{t}</li>)}</ul>
+  </div>
+</section>
+
+<section id="contact" class="cta">
+  <div class="wrap">
+    <h2>Let's talk</h2>
+    <p>I am open to conversations about backend work and early-stage products.</p>
+    <div class="btns"><a class="btn main" href="mailto:theomeme21@gmail.com">Send an email</a></div>
+    <dl>
+      {contacts.map((c) => (
+        <>
+          <dt>{c.label}</dt>
+          <dd><a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener">{c.text}</a></dd>
+        </>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<footer><div class="wrap">© {new Date().getFullYear()} Theodoro Mimura</div></footer>
+
+<style>
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .tools li { padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+  .cta h2 { color: var(--ink); font: 600 clamp(26px, 5vw, 32px)/1.1 var(--sans); letter-spacing: -0.025em; margin-bottom: 10px; }
+  .cta p { margin: 0 0 22px; color: var(--soft); max-width: 52ch; }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 24px; margin: 28px 0 0; font-size: 15px; }
+  dt { color: var(--soft); }
+  dd { margin: 0; }
+  footer { padding: 28px 0 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+</style>

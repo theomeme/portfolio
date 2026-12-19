@@ -1,0 +1,32 @@
+---
+const links = [
+  { href: "#projects", label: "Projects" },
+  { href: "#activity", label: "Activity" },
+  { href: "#books", label: "Books" },
+  { href: "#contact", label: "Contact" },
+];
+---
+<nav aria-label="Main">
+  <div class="wrap">
+    <a href="#top" class="home"><b>theo</b></a>
+    <ul>{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+  </div>
+</nav>
+
+<style>
+  nav {
+    position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+  .home { text-decoration: none; }
+  b { font-weight: 600; letter-spacing: -0.01em; }
+  ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+  ul a { display: block; padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--soft); font-size: 15px; }
+  ul a:hover { color: var(--ink); background: var(--card); }
+  @media (max-width: 440px) {
+    ul { gap: 0; }
+    ul a { padding: 8px 6px; font-size: 13.5px; }
+  }
+</style>

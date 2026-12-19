@@ -1,0 +1,75 @@
+---
+import Heatmap from "./Heatmap.astro";
+import Legend from "./Legend.astro";
+import { calendar, stravaLabel, type StravaActivity } from "../lib/data";
+
+interface Props {
+  today: Date;
+  github: { total: number; days: Record<string, number> };
+  strava: { days: Record<string, StravaActivity[]> };
+}
+const { today, github, strava } = Astro.props;
+const cal = calendar(today);
+const fmt = new Intl.NumberFormat("en-US");
+
+const ghLevel = (n: number) => (!n ? 0 : n < 3 ? 1 : n < 7 ? 2 : n < 16 ? 3 : 4);
+const ghCells = cal.cells.map((c) => {
+  const n = github.days[c.date] ?? 0;
+  return { ...c, level: ghLevel(n), tip: `${n ? `${n} contribution${n > 1 ? "s" : ""}` : "No contributions"} on ${c.when}` };
+});
+
+const isRun = (a: StravaActivity) => a.type === "Run" || a.type === "TrailRun" || a.type === "VirtualRun";
+const inRange = Object.entries(strava.days).filter(([d]) => d >= cal.cells[0].date && d <= cal.cells.at(-1)!.date);
+const all = inRange.flatMap(([, list]) => list);
+const runs = all.filter(isRun);
+const runKm = Math.round(runs.reduce((s, a) => s + (a.km ?? 0), 0));
+const stCells = cal.cells.map((c) => {
+  const list = strava.days[c.date];
+  if (!list) return { ...c, level: 0, tip: `Rest on ${c.when}` };
+  const km = list.filter(isRun).reduce((s, a) => s + (a.km ?? 0), 0);
+  const level = km >= 16 ? 4 : km >= 10 ? 3 : km > 0 ? 2 : 1;
+  const what = list.map((a) => stravaLabel(a.type) + (a.km ? ` ${a.km} km` : "")).join(", ");
+  return { ...c, level, tip: `${c.when}: ${what}` };
+});
+---
+<section id="activity">
+  <div class="wrap">
+    <h2>GitHub activity</h2>
+    <Heatmap
+      cells={ghCells}
+      months={cal.months}
+      weeks={cal.weeks}
+      label={`GitHub contribution calendar for the last year: ${fmt.format(github.total)} contributions`}
+    />
+    <div class="foot">
+      <a href="https://github.com/theomeme" target="_blank" rel="noopener">{fmt.format(github.total)} contributions in the last year</a>
+      <Legend from="Less" to="More" />
+    </div>
+
+    <div class="runs">
+      <h2>Strava activity</h2>
+      <p class="sub">Darker days have more running kilometres. The palest days are gym, swim or walk sessions.</p>
+      <Heatmap
+        cells={stCells}
+        months={cal.months}
+        weeks={cal.weeks}
+        tone="orange"
+        label={`Strava training calendar for the last year: ${fmt.format(all.length)} activities, including ${fmt.format(runs.length)} runs that add up to ${fmt.format(runKm)} km`}
+      />
+      <div class="foot">
+        <a class="strava" href="https://www.strava.com/athletes/115429459" target="_blank" rel="noopener">
+          {fmt.format(runs.length)} runs and {fmt.format(runKm)} km in the last year
+        </a>
+        <Legend from="Rest" to="Long run" tone="orange" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--soft); }
+  .foot a { color: var(--acc); font-weight: 500; font-size: 15px; }
+  .foot a.strava { color: light-dark(#c63b00, #ff8a4c); }
+  .runs { margin-top: 36px; }
+  .sub { margin: -12px 0 16px; font-size: 15px; color: var(--soft); }
+</style>

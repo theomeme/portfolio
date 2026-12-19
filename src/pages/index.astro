@@ -1,0 +1,30 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Nav from "../components/Nav.astro";
+import Hero from "../components/Hero.astro";
+import Projects from "../components/Projects.astro";
+import Activity from "../components/Activity.astro";
+import Books from "../components/Books.astro";
+import Contact from "../components/Contact.astro";
+import { calendar, loadBooks, loadGithub, loadStrava } from "../lib/data";
+
+// Everything below runs once, at build time.
+const today = new Date();
+const [github, strava, books] = await Promise.all([
+  loadGithub(),
+  loadStrava(calendar(today).start),
+  loadBooks(today),
+]);
+console.info(`[data] GitHub: ${github.source}, Strava: ${strava.source}, Goodreads: ${books.source}`);
+---
+<Layout
+  title="Theodoro Mimura"
+  description="Software engineer in Jundiaí, Brazil. Side projects, GitHub and Strava activity, the books I'm reading and how to reach me."
+>
+  <Nav />
+  <Hero />
+  <Projects />
+  <Activity today={today} github={github} strava={strava} />
+  <Books read={books.read} reading={books.reading} year={books.year} />
+  <Contact />
+</Layout>
