@@ -1,0 +1,96 @@
+---
+import type { Book } from "../data/books";
+
+interface Props {
+  read: Book[];
+  reading: Book[];
+  year: number;
+}
+const { read, reading, year } = Astro.props;
+const pages = [
+  { id: "read", tab: `Read in ${year}`, sub: `In ${year} I have read ${read.length} book${read.length === 1 ? "" : "s"}. The newest comes first.`, list: read },
+  { id: "now", tab: "Reading now", sub: reading.length > 1 ? "I am reading these now." : "I am reading this now.", list: reading },
+];
+---
+<section id="books">
+  <div class="wrap">
+    <div class="head">
+      <h2>Books</h2>
+      <div class="seg" role="tablist" aria-label="Book lists">
+        {pages.map((p, i) => (
+          <button role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+            {p.tab}
+          </button>
+        ))}
+      </div>
+    </div>
+    {pages.map((p, i) => (
+      <div role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={i !== 0}>
+        <p class="sub">{p.sub}</p>
+        <ul class="shelf">
+          {p.list.map((b) => (
+            <li>
+              <a href={b.link} target="_blank" rel="noopener">
+                <div class="cov" aria-hidden="true">
+                  <b>{b.title}</b>
+                  {b.cover && <img src={b.cover} alt="" width="240" height="360" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />}
+                </div>
+                <div class="meta"><strong>{b.title}</strong>{b.author}</div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    <a class="gr" href="https://www.goodreads.com/user/show/156023364-theodoro-mimura" target="_blank" rel="noopener">All my shelves on Goodreads</a>
+  </div>
+</section>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>("#books [role=tab]")];
+  const show = (tab: HTMLButtonElement) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !on;
+    }
+  };
+  for (const t of tabs) t.addEventListener("click", () => show(t));
+  document.querySelector("#books [role=tablist]")?.addEventListener("keydown", (e) => {
+    const key = (e as KeyboardEvent).key;
+    if (key !== "ArrowRight" && key !== "ArrowLeft") return;
+    const i = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+    const next = tabs[(i + (key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+    show(next);
+    next.focus();
+  });
+</script>
+
+<style>
+  .head { display: grid; gap: 16px; justify-items: start; margin-bottom: 8px; }
+  h2 { margin: 0; }
+  .sub { margin: 0 0 22px; font-size: 15px; color: var(--soft); }
+  .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+  .seg button { font: 500 14px var(--sans); color: var(--soft); background: none; border: 0; border-radius: 999px; padding: 0 14px; min-height: 38px; cursor: pointer; }
+  .seg button[aria-selected="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 22px 16px; list-style: none; margin: 0; padding: 0; }
+  .shelf a { display: block; text-decoration: none; }
+  .cov {
+    position: relative; aspect-ratio: 2 / 3; border-radius: 3px 6px 6px 3px; overflow: hidden; background: var(--card);
+    display: flex; align-items: flex-start; padding: 0;
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.08), 0 6px 14px -6px rgb(0 0 0 / 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .cov::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; z-index: 1; background: linear-gradient(90deg, rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.08) 60%, transparent); }
+  .cov img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cov b { padding: 12px 11px 0 15px; font: 600 16px/1.08 var(--serif); }
+  .shelf a:hover .cov { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 2px 2px rgb(0 0 0 / 0.08), 0 14px 22px -8px rgb(0 0 0 / 0.4); }
+  .meta { margin-top: 9px; font-size: 13px; line-height: 1.35; color: var(--soft); }
+  .meta strong { display: block; color: var(--ink); font-weight: 500; margin-bottom: 2px; }
+  .shelf a:hover .meta strong { text-decoration: underline; text-underline-offset: 3px; }
+  .gr { display: inline-block; margin-top: 22px; font-size: 15px; font-weight: 500; color: var(--acc); }
+  @media (max-width: 480px) {
+    .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
+  }
+</style>

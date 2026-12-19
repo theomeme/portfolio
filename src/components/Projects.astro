@@ -1,0 +1,53 @@
+---
+import { Image } from "astro:assets";
+import { featured, others, type Project } from "../data/projects";
+---
+<section id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <div class="list">
+      {featured.map((p: Project) => (
+        <article class="feat">
+          {p.image && (
+            <a class="shot" href={p.image.href} target="_blank" rel="noopener">
+              <Image src={p.image.src} alt={p.image.alt} widths={[680, 1040]} sizes="(max-width: 720px) 100vw, 680px" />
+            </a>
+          )}
+          <div class="head"><h3>{p.name}</h3><span class:list={["st", p.status]}>{p.statusLabel}</span></div>
+          <p>{p.text}</p>
+          <div class="stack">{p.stack}</div>
+          {p.links && <div class="links">{p.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}</div>}
+        </article>
+      ))}
+      <div class="more">
+        {others.map((p: Project) => (
+          <article class="row">
+            <div class="head"><h3>{p.name}</h3><span class:list={["st", p.status]}>{p.statusLabel}</span></div>
+            <p>{p.text}</p>
+            <div class="stack">{p.stack}</div>
+            {p.links && <div class="links">{p.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}</div>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .list { display: grid; gap: 36px; }
+  .shot { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 14px; background: var(--card); }
+  .shot img { display: block; width: 100%; height: auto; transition: transform 0.4s ease; }
+  .shot:hover img { transform: scale(1.015); }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  h3 { margin: 0; font: 600 19px/1.3 var(--sans); letter-spacing: -0.015em; }
+  .st { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--soft); }
+  .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c, #a1a1aa); }
+  .st.live { --c: #16a34a; }
+  .st.dev { --c: #d97706; }
+  p { margin: 0 0 8px; color: var(--soft); max-width: 62ch; }
+  .stack { font-size: 14px; color: var(--soft); }
+  .links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 15px; font-weight: 500; margin-top: 6px; }
+  .links a { color: var(--acc); }
+  .more { display: grid; border-top: 1px solid var(--line); }
+  .row { padding: 18px 0; border-bottom: 1px solid var(--line); }
+</style>

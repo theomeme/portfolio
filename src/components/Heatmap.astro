@@ -1,0 +1,47 @@
+---
+// A GitHub-style calendar drawn as SVG at build time.
+import type { Cell } from "../lib/data";
+
+interface Props {
+  cells: (Cell & { level: number; tip: string })[];
+  months: { week: number; label: string }[];
+  weeks: number;
+  label: string;
+  tone?: "green" | "orange";
+}
+const { cells, months, weeks, label, tone = "green" } = Astro.props;
+const S = 12, G = 3, L = 30, T = 18;
+const W = L + weeks * (S + G);
+const H = T + 7 * (S + G);
+---
+<div class:list={["heat", tone]} role="img" aria-label={label} data-heat>
+  <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+    {months.map((m) => <text x={L + m.week * (S + G)} y="11">{m.label}</text>)}
+    {[[1, "Mon"], [3, "Wed"], [5, "Fri"]].map(([i, t]) => <text x="0" y={T + (i as number) * (S + G) + 10}>{t}</text>)}
+    {cells.map((c) => (
+      <rect x={L + c.week * (S + G)} y={T + c.weekday * (S + G)} width={S} height={S} rx="2" data-l={c.level}>
+        <title>{c.tip}</title>
+      </rect>
+    ))}
+  </svg>
+</div>
+
+<script>
+  // Show the latest weeks first when the calendar scrolls sideways on a phone.
+  for (const el of document.querySelectorAll<HTMLElement>("[data-heat]")) el.scrollLeft = el.scrollWidth;
+</script>
+
+<style>
+  .heat { overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+  svg { display: block; min-width: 640px; width: 100%; height: auto; }
+  text { font: 11px var(--sans); fill: var(--soft); }
+  rect { fill: light-dark(#ebedf0, #1d1f23); }
+  .green rect[data-l="1"] { fill: light-dark(#b7e4d3, #0e3b31); }
+  .green rect[data-l="2"] { fill: light-dark(#6cc3a4, #16614f); }
+  .green rect[data-l="3"] { fill: light-dark(#1f8a6c, #2a9a7c); }
+  .green rect[data-l="4"] { fill: light-dark(#00463c, #7ed3bd); }
+  .orange rect[data-l="1"] { fill: light-dark(#fde0cf, #4a1d07); }
+  .orange rect[data-l="2"] { fill: light-dark(#fbab7e, #8a3307); }
+  .orange rect[data-l="3"] { fill: light-dark(#f8722f, #d3490b); }
+  .orange rect[data-l="4"] { fill: light-dark(#c63b00, #ff8a4c); }
+</style>

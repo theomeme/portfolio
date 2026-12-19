@@ -1,0 +1,22 @@
+name: Daily rebuild
+
+# Rebuilds the site on Cloudflare Pages every day, so the GitHub and Strava
+# calendars and the book shelf pick up new data.
+on:
+  schedule:
+    - cron: "17 9 * * *" # 06:17 in São Paulo
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the Cloudflare Pages deploy hook
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "Add the CLOUDFLARE_DEPLOY_HOOK secret to this repository first."
+            exit 1
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK"
