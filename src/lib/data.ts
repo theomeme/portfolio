@@ -82,45 +82,38 @@ export async function loadStrava(
 export const stravaLabel = (type: string) => STRAVA_TYPES[type] ?? type.replace(/([a-z])([A-Z])/g, "$1 $2");
 
 // ---------- Goodreads ----------
-type RssBook = Book & { readAt?: Date };
-
-const tag = (item: string, name: string) => {
-  const m = item.match(new RegExp(`<${name}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${name}>`));
-  return m ? m[1].trim() : "";
-};
+// Goodreads has no API and its shelf RSS feeds return 404. The public "Year in Books"
+// page lists the books finished in a year, oldest first, after a few summary widgets
+// that repeat some of the same books. The profile page sits behind a bot check, so the
+// "Reading now" list comes from src/data/books.ts.
+async function yearInBooks(year: number): Promise<Book[]> {
+  const res = await get(`https://www.goodreads.com/user/year_in_books/${year}/${GOODREADS_USER}`);
+  if (res.status !== 200) throw new Error(`Goodreads answered ${res.status}, probably its bot check`);
+  const html = await res.text();
+  const last = new Map<string, Book & { at: number }>();
+  for (const m of html.matchAll(/<a[^>]*href="\/book\/show\/(\d+)[^"]*"[^>]*>\s*<img([^>]*)>/g)) {
+    const attr = (name: string) => m[2].match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? "";
+    const alt = decode(attr("alt"));
+    const cut = alt.lastIndexOf(" by ");
+    const [title, author] = cut > 0 ? [alt.slice(0, cut), alt.slice(cut + 4)] : [alt, ""];
+    // Each book's last link is its place in the yearly grid, below the widgets.
+    last.set(m[1], { title, author, link: `https://www.goodreads.com/book/show/${m[1]}`, cover: attr("src"), at: m.index });
+  }
+  return [...last.values()].sort((a, b) => b.at - a.at).map(({ at, ...book }) => book);
+}
 
 const decode = (s: string) =>
   s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
-async function shelf(name: string): Promise<RssBook[]> {
-  const res = await get(`https://www.goodreads.com/review/list_rss/${GOODREADS_USER}?shelf=${name}&per_page=100`);
-  const xml = await res.text();
-  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => {
-    const readAt = tag(item, "user_read_at");
-    return {
-      title: decode(tag(item, "title")),
-      author: decode(tag(item, "author_name")),
-      link: `https://www.goodreads.com/book/show/${tag(item, "book_id")}`,
-      cover: tag(item, "book_large_image_url") || tag(item, "book_image_url"),
-      readAt: readAt ? new Date(readAt) : undefined,
-    };
-  });
-}
-
 export async function loadBooks(now: Date): Promise<{ read: Book[]; reading: Book[]; year: number; source: Source }> {
   try {
-    const [read, reading] = await Promise.all([shelf("read"), shelf("currently-reading")]);
     let year = now.getFullYear();
-    let thisYear = read.filter((b) => b.readAt?.getFullYear() === year);
-    if (!thisYear.length) {
-      year -= 1; // early January: show last year's list until a book is finished
-      thisYear = read.filter((b) => b.readAt?.getFullYear() === year);
-    }
-    if (!thisYear.length && !reading.length) throw new Error("the feeds returned no books");
-    thisYear.sort((a, b) => (b.readAt?.getTime() ?? 0) - (a.readAt?.getTime() ?? 0));
-    return { read: thisYear, reading, year, source: "live" };
+    let read = await yearInBooks(year);
+    if (!read.length) read = await yearInBooks(--year); // early January: last year's list
+    if (!read.length) throw new Error("the Year in Books page listed no books");
+    return { read, reading: snapshotReading, year, source: "live" };
   } catch (err) {
-    warn("Goodreads shelves", err);
+    warn("Goodreads Year in Books", err);
     return { read: snapshotRead, reading: snapshotReading, year: 2026, source: "snapshot" };
   }
 }
