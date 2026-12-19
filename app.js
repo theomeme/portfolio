@@ -105,6 +105,36 @@ const sideRO = new ResizeObserver(sideTop); sideRO.observe($('side')); addEventL
 // section links scroll the page inside the canvas
 for (const a of page.querySelectorAll('a[href^="#"]')) a.addEventListener('click', e => { e.preventDefault(); $(a.hash.slice(1)).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });
 
+/* GitHub activity: live from a public contributions API when the browser may reach it, otherwise the saved snapshot */
+const SNAP = { start: '2025-12-14', taken: 'Dec 18, 2026', counts: [0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,1,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,14,34,1,2,0,0] };
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ymd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+function heat(days, total, note){
+  const max = Math.max(1, ...days.map(d => d.n));
+  const lvl = n => n === 0 ? 0 : Math.min(4, Math.ceil(n / max * 4));
+  const pad = days[0].d.getDay(), S = 12, top = 18, cols = Math.ceil((days.length + pad) / 7);
+  let cells = '', months = '', lastM = days[0].d.getMonth();
+  days.forEach((d, i) => {
+    const k = i + pad, x = Math.floor(k / 7) * S, y = top + (k % 7) * S;
+    if (k % 7 === 0 && d.d.getMonth() !== lastM && x < (cols - 2) * S) { months += `<text x="${x}" y="11">${MON[d.d.getMonth()]}</text>`; lastM = d.d.getMonth(); }
+    const when = `${MON[d.d.getMonth()]} ${d.d.getDate()}, ${d.d.getFullYear()}`;
+    cells += `<rect x="${x}" y="${y}" width="10" height="10" rx="2" data-l="${lvl(d.n)}"><title>${d.n ? d.n + (d.n > 1 ? ' contributions' : ' contribution') : 'No contributions'} on ${when}</title></rect>`;
+  });
+  const w = cols * S - 2, h = top + 7 * S - 2;
+  $('heat').innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${months}${cells}</svg>`;
+  $('heat-total').textContent = `${total} contributions in the last year` + (note ? ` · ${note}` : '');
+}
+// open on the latest weeks, also after the page moves out of the canvas or the panel resizes
+const heatRO = new ResizeObserver(() => { $('heat').scrollLeft = $('heat').scrollWidth; }); heatRO.observe($('heat'));
+{
+  const d0 = ymd(SNAP.start);
+  heat(SNAP.counts.map((n, i) => ({ d: new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i), n })), SNAP.counts.reduce((a, b) => a + b, 0), 'as of ' + SNAP.taken);
+  fetch('https://github-contributions-api.jogruber.de/v4/theomeme?y=last').then(r => r.ok ? r.json() : Promise.reject()).then(j => {
+    const c = (j.contributions || []).filter(x => x && x.date).map(x => ({ d: ymd(x.date), n: +x.count || 0 })).sort((a, b) => a.d - b.d);
+    if (c.length > 300) heat(c, j.total && Number.isFinite(+j.total.lastYear) ? +j.total.lastYear : c.reduce((a, b) => a + b.n, 0), '');
+  }).catch(() => {});
+}
+
 function tick(){ const d = new Date(); $('clock').textContent = d.toLocaleTimeString('en-GB'); }
 tick(); setInterval(tick, 1000);
 
@@ -129,7 +159,7 @@ function demote(why){
   if (dead) return;
   dead = true;
   console.warn('[liquid-glass] ' + why + ' [' + Object.entries(diag).map(([k, v]) => k + '=' + (typeof v === 'string' ? v : JSON.stringify(v))).join('; ') + ']');
-  dry(stats.mode !== 'none');
+  dry(stats.mode !== 'none' && !/[#&]dry\b/.test(location.hash));
 }
 if (stats.mode === 'none' || /[#&]dry\b/.test(location.hash)) { demote('WebGL 2 with float render targets is not available.'); return; }
 
@@ -491,7 +521,7 @@ const INTRO = reduced ? 0 : 1.7;
 let pending = [], introT = -1, introArmed = false, front = 1e9;
 function seedDrops(){
   drops.length = 0; pending.length = 0;
-  const keep = [...page.querySelectorAll('.lede,.btn,.ctl,.row,.ink,.patches,.job,h2,.acuity p,.live,#note,.bar,.mono')].map(e => e.getBoundingClientRect());
+  const keep = [...page.querySelectorAll('.lede,.btn,.ctl,.row,.ink,.patches,.job,h2,.heat,.heatfoot,.acuity p,.live,#note,.bar,.mono')].map(e => e.getBoundingClientRect());
   const head = page.querySelector('h1').getBoundingClientRect();
   const panels = [...page.querySelectorAll('.plate,.bench')].map(e => e.getBoundingClientRect());
   const clear = (x, y, r) => !(r > 5 && panels.some(b => x > b.left - r && x < b.right + r && y > b.top - r && y < b.bottom + r)) && !(r > 9 && x > head.left - r && x < head.right + r && y > head.top - r && y < head.bottom + r) && !keep.some(b => x > b.left - r && x < b.right + r && y > b.top - r && y < b.bottom + r) && Math.hypot(x - hero.x, y - hero.y) > hero.R + r + 6;

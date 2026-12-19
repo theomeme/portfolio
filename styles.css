@@ -222,3 +222,18 @@ h2{margin:0 0 14px;font:700 28px/1.1 var(--display);letter-spacing:-.025em}
   --accent:oklch(from var(--pick) .76 c h);--on-accent:oklch(from var(--pick) .18 calc(c*.3) h);
   --rule:oklch(from var(--pick) .9 calc(c*.4) h / .26);--grid:oklch(from var(--pick) .8 c h / .09);--grid-major:oklch(from var(--pick) .8 c h / .18)}
 #page.dyeing{transition:background-color .7s ease}
+
+/* GitHub activity: levels are steps of the current accent, so a picked colour dyes the graph too */
+#page{--c0:color-mix(in srgb,var(--ink) 9%,transparent);--c1:color-mix(in srgb,var(--accent) 30%,var(--panel));--c2:color-mix(in srgb,var(--accent) 55%,var(--panel));--c3:color-mix(in srgb,var(--accent) 78%,var(--panel));--c4:var(--accent)}
+.heat{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.heat::-webkit-scrollbar{display:none}
+.heat svg{display:block;width:100%;min-width:520px;height:auto;overflow:visible}
+.heat text{font:500 11px var(--mono);fill:var(--ink-soft)}
+.heat rect{fill:var(--c0)}
+.heat rect[data-l="1"]{fill:var(--c1)}.heat rect[data-l="2"]{fill:var(--c2)}.heat rect[data-l="3"]{fill:var(--c3)}.heat rect[data-l="4"]{fill:var(--c4)}
+.heatfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:8px;text-transform:none;letter-spacing:0;font-size:12px}
+.heatfoot a{color:var(--ink);text-underline-offset:3px}
+.legend{display:inline-flex;align-items:center;gap:3px}
+.legend i{width:10px;height:10px;border-radius:2px;display:block;background:var(--c0)}
+.legend i:first-child{margin-left:4px}.legend i:last-child{margin-right:4px}
+.legend i[data-l="1"]{background:var(--c1)}.legend i[data-l="2"]{background:var(--c2)}.legend i[data-l="3"]{background:var(--c3)}.legend i[data-l="4"]{background:var(--c4)}
